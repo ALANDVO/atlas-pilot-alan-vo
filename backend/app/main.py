@@ -23,6 +23,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health.router, prefix=settings.API_V1_PREFIX)
     app.include_router(agents.router, prefix=settings.API_V1_PREFIX)
+    app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 
     return app
 
