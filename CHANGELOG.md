@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.6.1 — work-in-progress checkpoint
+
+Partial code published for continued development.
+
+### Fixed
+- Added missing `app.include_router(auth.router, prefix=settings.API_V1_PREFIX)` to `backend/app/main.py`, registering all auth API endpoints (`/auth/login`, `/auth/callback`, `/auth/refresh`, `/auth/logout`, `/auth/me`).
+
 ## 1.6.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
