@@ -1,8 +1,25 @@
 # Changelog
 
+## 1.8.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.7.1 — work-in-progress checkpoint
+
+Partial code published for continued development.
+
+### Fixed
+- Fixed `/auth/me` endpoint to support both cookie-based and Bearer token Authorization header authentication
+  - Previously only supported cookie-based auth (`access_token` cookie)
+  - Now also supports `Authorization: Bearer <token>` header via `get_current_user` dependency from `app.core.security.dependencies`
+  - Both auth methods are verified working; unauthenticated requests correctly return 401
+
 ## 1.7.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
+
+### Fixed
+- Added missing `app.include_router(auth.router, prefix=settings.API_V1_PREFIX)` to `backend/app/main.py`, registering all auth API endpoints (`/auth/login`, `/auth/callback`, `/auth/refresh`, `/auth/logout`, `/auth/me`).
 
 ## 1.6.1 — work-in-progress checkpoint
 
