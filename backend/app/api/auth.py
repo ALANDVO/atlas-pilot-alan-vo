@@ -1,5 +1,6 @@
 """Authentication API routes for OIDC/PKCE flow."""
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from app.core.security.dependencies import get_current_user, CurrentUser
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from typing import Optional
@@ -181,29 +182,14 @@ async def logout(request: Request, response: Response):
 
 
 @router.get("/me", response_model=UserInfo)
-async def get_current_user(request: Request):
+async def get_current_user(current_user: CurrentUser = Depends(get_current_user)):
     """Get current user info from access token."""
-    access_token = request.cookies.get("access_token")
-    if not access_token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Not authenticated"
-        )
-    
-    try:
-        claims = await verify_token(access_token)
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Invalid token: {str(e)}"
-        )
-    
     return UserInfo(
-        sub=claims.get("sub", ""),
-        preferred_username=claims.get("preferred_username", ""),
-        email=claims.get("email"),
-        name=claims.get("name"),
-        given_name=claims.get("given_name"),
-        family_name=claims.get("family_name"),
-        realm_access=claims.get("realm_access"),
+        sub=current_user.claims.get("sub", ""),
+        preferred_username=current_user.claims.get("preferred_username", ""),
+        email=current_user.claims.get("email"),
+        name=current_user.claims.get("name"),
+        given_name=current_user.claims.get("given_name"),
+        family_name=current_user.claims.get("family_name"),
+        realm_access=current_user.claims.get("realm_access"),
     )
