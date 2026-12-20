@@ -356,3 +356,40 @@ async def test_unauthorized_access(client: AsyncClient):
     assert response.status_code == 401
 
 
+
+
+
+@pytest.mark.asyncio
+async def test_update_agent_empty_payload(client: AsyncClient):
+    """Test updating agent with empty payload makes no changes."""
+    token = create_access_token({"sub": "test-user", "preferred_username": "testuser", "realm_access": {"roles": ["operator"]}})
+    auth_headers = {"Authorization": f"Bearer {token}"}
+
+    # Create agent
+    create_resp = await client.post(
+        "/api/v1/agents",
+        json={
+            "name": "Original",
+            "slug": "original",
+            "description": "Original desc",
+            "category": "coding",
+            "content": "Original content",
+            "source_format": "markdown",
+        },
+        headers=auth_headers,
+    )
+    agent_id = create_resp.json()["id"]
+
+    # Update agent with empty payload
+    response = await client.put(
+        f"/api/v1/agents/{agent_id}",
+        json={},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    data = response.json()
+    # No fields were provided, so nothing should change
+    assert data["name"] == "Original"
+    assert data["slug"] == "original"
+    assert data["description"] == "Original desc"
+    assert data["category"] == "coding"
