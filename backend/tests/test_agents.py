@@ -171,7 +171,48 @@ async def test_update_agent(client: AsyncClient):
     assert data["category"] == "coding"  # unchanged
 
 
+
+
 @pytest.mark.asyncio
+async def test_update_agent_color(client: AsyncClient):
+    """Test updating an agent with color field."""
+    token = create_access_token({"sub": "test-user", "preferred_username": "testuser", "realm_access": {"roles": ["operator"]}})
+    auth_headers = {"Authorization": f"Bearer {token}"}
+
+    # Create agent without color
+    create_resp = await client.post(
+        "/api/v1/agents",
+        json={
+            "name": "No Color",
+            "slug": "no-color",
+            "description": "No color",
+            "category": "coding",
+            "content": "Content",
+            "source_format": "markdown",
+        },
+        headers=auth_headers,
+    )
+    agent_id = create_resp.json()["id"]
+
+    # Update agent with color
+    response = await client.put(
+        f"/api/v1/agents/{agent_id}",
+        json={"color": "#ff0000"},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["color"] == "#ff0000"
+
+    # Update agent without color field (color should remain)
+    response = await client.put(
+        f"/api/v1/agents/{agent_id}",
+        json={},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["color"] == "#ff0000"  # unchanged
 async def test_update_agent_slug_conflict(client: AsyncClient):
     """Test updating agent slug to existing one fails."""
     token = create_access_token({"sub": "test-user", "preferred_username": "testuser", "realm_access": {"roles": ["operator"]}})
